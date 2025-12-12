@@ -2,9 +2,6 @@ API Base URL: https://api.brandon.my/v1/api
 
 Note: This project expects all endpoints to return HTTP 200 with a JSON body and a descriptive field (e.g., "status"). Non‑200 responses are treated as errors by the app.
 
-Public Notes:
-- You can signup your APP ID via brandon@kkbuddy.com
-
 Overview
 - Purpose: Back up and restore the dashboard’s localStorage data per app identifier.
 - Identity fields: `email`, `apps` (app identifier), and either `password` (login) or `password_key` (subsequent requests).
@@ -22,7 +19,7 @@ Register
   {
     "email": "user@example.com",
     "password": "your-password",
-    "apps": "app-idendifier"
+    "apps": "app-idendifier (app id)"
   }
 - Success:
   {
@@ -40,7 +37,7 @@ Login
   {
     "email": "user@example.com",
     "password": "your-password",
-    "apps": "app-idendifier"
+    "apps": "app-idendifier (app id)"
   }
 - Success:
   {
@@ -55,16 +52,72 @@ Login
   { "status": "invalid-login" }
   { "status": "user-not-found" }
 
-Log out
-Removing the saved password_key cookie suffices for the app to be defined as logged out.
-
 Get User Data (For User Forget Password or Reset Password)
 - Path: `user`
 - Method: GET
 - Request (example):
   {
     "email": "user@example.com",
-    "apps": "app-idendifier"
+    "apps": "app-idendifier (app id)"
+  }
+- Success:
+  {
+    "status": "user-found"
+  }
+- Failed:
+  {
+    "status": "user-not-found"
+  }
+
+Request OTP for reset password
+- Path: `user`
+- Method: POST
+- Request (example):
+  {
+    "email": "user@example.com",
+    "apps": "app-idendifier (app id) (app id)"
+  }
+- Success:
+  {
+    "status": "sent",
+    "challenge": "xxxxxx" //  6 numbers OTP will be send, save this in LocalStorage for Verification,
+    "password_key": "1764765610241" // Save to 2FA verification in background.
+  }
+- Failed:
+  {
+    "status": "user-not-found"
+  }
+
+Update Password
+- Path: `user/password`
+- Method: POST
+- Request (example):
+  {
+    "email": "user@example.com",
+    "apps": "app-idendifier (app id) (app id)",
+    "password_key": "password_key",
+    "otp": "saved_otp",
+    "new_password": "user new password"
+  }
+- Success:
+  {
+    "status": "password-updated"
+  }
+- Failed:
+  {
+    "status": "password-update-failed"
+  }
+
+Log out
+Removing the saved password_key cookie suffices for the app to be defined as logged out.
+
+Request OTP for reset password
+- Path: `user`
+- Method: POST
+- Request (example):
+  {
+    "email": "user@example.com",
+    "apps": "app-idendifier (app id) (app id)"
   }
 - Success:
   {
@@ -83,7 +136,7 @@ Get App Data
   {
     "email": "user@example.com",
     "password": "your-password",
-    "apps": "app-idendifier"
+    "apps": "app-idendifier (app id)"
   }
 - Success (no data yet):
   {
@@ -108,7 +161,7 @@ Update App Data
 - Request (example):
   {
     "email": "user@example.com",
-    "apps": "app-idendifier",
+    "apps": "app-idendifier (app id)",
     "password_key": "1764765610241",
     "app_data": { /* all app data from localStorage (JSON) */ }
   }
@@ -130,7 +183,7 @@ PowerShell Examples
 
 Register
 ```powershell
-Invoke-RestMethod -Method Post -Uri "https://n8n.brandon.my/webhook/v1/api/auth/register" -ContentType "application/json" -Body (@{
+Invoke-RestMethod -Method Post -Uri "https://api.brandon.my/v1/api/auth/register" -ContentType "application/json" -Body (@{
   email = "user@example.com";
   password = "your-password";
   apps = "post-man-test"
@@ -139,7 +192,7 @@ Invoke-RestMethod -Method Post -Uri "https://n8n.brandon.my/webhook/v1/api/auth/
 
 Login
 ```powershell
-$login = Invoke-RestMethod -Method Post -Uri "https://n8n.brandon.my/webhook/v1/api/auth/login" -ContentType "application/json" -Body (@{
+$login = Invoke-RestMethod -Method Post -Uri "https://api.brandon.my/v1/api/auth/login" -ContentType "application/json" -Body (@{
   email = "user@example.com";
   password = "your-password";
   apps = "post-man-test"
@@ -149,7 +202,7 @@ $passwordKey = $login.password_key
 
 Get App Data
 ```powershell
-Invoke-RestMethod -Method Get -Uri ("https://n8n.brandon.my/webhook/v1/api/config/app?" + @{
+Invoke-RestMethod -Method Get -Uri ("https://api.brandon.my/v1/api/config/app?" + @{
   email = "user@example.com";
   apps = "post-man-test";
   password_key = $passwordKey
@@ -158,7 +211,7 @@ Invoke-RestMethod -Method Get -Uri ("https://n8n.brandon.my/webhook/v1/api/confi
 
 Update App Data
 ```powershell
-Invoke-RestMethod -Method Post -Uri "https://n8n.brandon.my/webhook/v1/api/config/app" -ContentType "application/json" -Body (@{
+Invoke-RestMethod -Method Post -Uri "https://api.brandon.my/v1/api/config/app" -ContentType "application/json" -Body (@{
   email = "user@example.com";
   apps = "post-man-test";
   password_key = $passwordKey;
