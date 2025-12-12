@@ -1,6 +1,9 @@
-API Base URL: https://n8n.brandon.my/webhook/v1/api
+API Base URL: https://api.brandon.my/v1/api
 
 Note: This project expects all endpoints to return HTTP 200 with a JSON body and a descriptive field (e.g., "status"). Non‑200 responses are treated as errors by the app.
+
+Public Notes:
+- You can signup your APP ID via brandon@kkbuddy.com
 
 Overview
 - Purpose: Back up and restore the dashboard’s localStorage data per app identifier.
